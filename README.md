@@ -1,9 +1,9 @@
 # Medical Object Detection and Surgical Instrument Tracking
 
-Student project (software demo, not for clinical use) with two separate YOLO11n models:
+Student project (software demo, not for clinical use) with two separate models:
 
-1. **PPE detection**: Coverall, Gloves, Goggles, Mask
-2. **Surgical instrument detection** in gastrointestinal endoscopy, with path tracking and a notch filter
+1. **PPE detection** (YOLO11s): Coverall, Gloves, Goggles, Mask
+2. **Surgical instrument detection** (YOLO11n) in gastrointestinal endoscopy, with path tracking and a notch filter
 
 ## Results
 
@@ -12,14 +12,24 @@ Student project (software demo, not for clinical use) with two separate YOLO11n 
 |---|---|---|---|
 | 96.1% | 85.3% | 97.5% | 91.1% |
 
-### PPE model (test split, 221 images)
-| Class | mAP50 | Recall |
-|---|---|---|
-| All | 82.7% | 76.2% |
-| Coverall | 92.4% | 87.7% |
-| Goggles | 86.3% | 84.3% |
-| Mask | 82.6% | 76.2% |
-| Gloves | 69.7% | 56.6% |
+### PPE model (same test split for both, 221 images, 532 objects)
+The first YOLO11n model was replaced by a YOLO11s model trained for 100 epochs on a Colab T4 GPU.
+
+| Class | mAP50 old | mAP50 new | Recall old | Recall new |
+|---|---|---|---|---|
+| All | 82.7% | **87.7%** | 76.2% | **84.9%** |
+| Coverall | 92.4% | 92.0% | 87.7% | 92.1% |
+| Goggles | 86.3% | 91.3% | 84.3% | 88.6% |
+| Mask | 82.6% | 87.0% | 76.2% | 85.5% |
+| Gloves | 69.7% | 80.3% | 56.6% | 73.4% |
+
+New model overall: mAP50-95 57.4%, precision 86.9%.
+
+Example outputs (confidence 0.4). In the first, one purple glove is missed.
+
+<img src="ppe_demo_1.jpg" width="360" alt="PPE detection on three coveralls"> <img src="ppe_demo_2.jpg" width="360" alt="PPE detection on a blue suit">
+
+Images are from the Roboflow dataset credited below, with detection boxes added.
 
 ### Notch filter (synthetic test)
 A known 8 Hz shake was added to a moving still image. The 8 Hz notch filter removed almost all of it.
@@ -33,7 +43,8 @@ There are no ground-truth labels for this video, so this is not an accuracy figu
 
 ## Limitations
 - False detections on parts of the external video (limited generalisation)
-- Gloves are often missed by the PPE model
+- The PPE model still misses some gloves and can give false boxes (for example, a bag detected as a glove)
+- PPE was checked on dataset images only, not on live hospital video
 - The box centre is not the tool tip, and image motion includes camera motion
 - 2D only, offline processing
 
@@ -47,7 +58,12 @@ python plot_path.py                                    # filter_plot.png
 python find_tool.py your_video.mp4                     # found.jpg
 ```
 The scripts expect the trained weights at `models/instrument_best.pt` (not included).
-`train_instrument.py` shows how they were trained.
+`train_instrument.py` and `train_ppe.py` show how the models were trained.
+
+PPE detection on your own images (weights at `models/ppe_best.pt`, not included):
+```
+yolo predict model=models/ppe_best.pt source=your_images conf=0.4
+```
 
 ## Data and credits
 - [Kvasir-Instrument](https://datasets.simula.no/kvasir-instrument/) (research and education use). Jha et al.,
