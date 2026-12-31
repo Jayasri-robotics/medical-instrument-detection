@@ -1,18 +1,34 @@
-# Medical Object Detection and Surgical Instrument Tracking
+# Surgical Instrument Tracking and PPE Detection
 
-Student project (software demo, not for clinical use) with two separate models:
+Student project (software demo, not for clinical use). The main part detects a surgical instrument in
+gastrointestinal endoscopy, tracks its path and applies a notch filter. A separate second model detects PPE.
 
-1. **PPE detection** (YOLO11s): Coverall, Gloves, Goggles, Mask
-2. **Surgical instrument detection** (YOLO11n) in gastrointestinal endoscopy, with path tracking and a notch filter
+## Instrument tracking
 
-## Results
+![Instrument tracking on the synthetic test video: red is the raw path, green is the filtered path](tracking_demo.gif)
 
-### Instrument model (Kvasir-Instrument, test split, 118 images)
-| mAP50 | mAP50-95 | Precision | Recall |
-|---|---|---|---|
-| 96.1% | 85.3% | 97.5% | 91.1% |
+*Synthetic test video made from a Kvasir-Instrument test image. Red: raw path. Green: filtered path.*
 
-### PPE model (same test split for both, 221 images, 532 objects)
+**Pipeline:** video frame → YOLO11n detection → box centre → 8 Hz notch filter → `tracked.mp4` and `path.csv`
+
+### Test results
+| Test | Result |
+|---|---|
+| Detection, Kvasir-Instrument test split (118 images) | 96.1% mAP50, 85.3% mAP50-95, 97.5% precision, 91.1% recall |
+| Synthetic video (moving still image with a known 8 Hz shake) | Box in 300 of 300 frames |
+| Notch filter on that synthetic video | Removed almost all of the added 8 Hz shake |
+| Published polypectomy video, 12 s segment | Box in 312 of 360 frames |
+
+The synthetic test checks the pipeline only. It is not evidence of tremor reduction in surgery.
+The external video has no ground-truth labels, so its frame count is not an accuracy figure.
+False detections were seen in other parts of that video.
+
+![Raw and filtered path](filter_plot.png)
+
+## PPE detection
+YOLO11s, classes: Coverall, Gloves, Goggles, Mask.
+
+### Same test split for old and new model (221 images, 532 objects)
 The first YOLO11n model was replaced by a YOLO11s model trained for 100 epochs on a Colab T4 GPU.
 
 | Class | mAP50 old | mAP50 new | Recall old | Recall new |
@@ -30,16 +46,6 @@ Example outputs (confidence 0.4). In the first, one purple glove is missed.
 <img src="ppe_demo_1.jpg" width="360" alt="PPE detection on three coveralls"> <img src="ppe_demo_2.jpg" width="360" alt="PPE detection on a blue suit">
 
 Images are from the Roboflow dataset credited below, with detection boxes added.
-
-### Notch filter (synthetic test)
-A known 8 Hz shake was added to a moving still image. The 8 Hz notch filter removed almost all of it.
-This checks the pipeline only. It is not evidence of tremor reduction in surgery.
-
-![Raw and filtered path](filter_plot.png)
-
-### External video
-On a clip from a published polypectomy video, a box was found in 312 of 360 frames of a 12 s segment.
-There are no ground-truth labels for this video, so this is not an accuracy figure.
 
 ## Limitations
 - False detections on parts of the external video (limited generalisation)
