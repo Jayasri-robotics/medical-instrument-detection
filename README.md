@@ -5,9 +5,10 @@ gastrointestinal endoscopy, tracks its path and applies a notch filter. A separa
 
 ## Instrument tracking
 
-![Instrument tracking on the synthetic test video: red is the raw path, green is the filtered path](tracking_demo.gif)
+![Raw and filtered instrument tracking side by side](tracking_demo.gif)
 
-*Synthetic test video made from a Kvasir-Instrument test image. Red: raw path. Green: filtered path.*
+*Synthetic test video made from a Kvasir-Instrument test image. Left: raw path (red). Right: filtered path (green).
+Blue box: detection.*
 
 **Pipeline:** video frame → YOLO11n detection → box centre → 8 Hz notch filter → `tracked.mp4` and `path.csv`
 
@@ -61,6 +62,7 @@ python make_test_video.py kvasir-instrument.zip        # saves candidates.jpg
 python make_test_video.py kvasir-instrument.zip 5      # saves endo.mp4
 python track_instrument.py endo.mp4                    # tracked.mp4, path.csv
 python plot_path.py                                    # filter_plot.png
+python make_gif.py                                     # tracking_demo.gif
 python find_tool.py your_video.mp4                     # found.jpg
 ```
 The scripts expect the trained weights at `models/instrument_best.pt` (not included).
@@ -79,3 +81,6 @@ yolo predict model=models/ppe_best.pt source=your_images conf=0.4
 - External test video: [PMC6004032](https://pmc.ncbi.nlm.nih.gov/articles/PMC6004032/) (CC BY-NC-ND 4.0, not redistributed here)
 
 Built with help from an AI coding assistant.
+
+## Author
+Jayasri, B.E. Robotics and Automation student
